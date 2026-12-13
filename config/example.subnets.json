@@ -1,0 +1,40 @@
+{
+  "$comment": "Operator topology example. Load with TAOGATE_CONFIG=./config/example.subnets.json python3 -m taogate serve",
+  "subnets": [
+    {
+      "netuid": 19,
+      "name": "my-arithmetic-subnet",
+      "description": "Answers deterministic arithmetic. The gate can verify every response.",
+      "price_usd": "0.010",
+      "reference": "arithmetic",
+      "simulated": false,
+      "miners": [
+        { "uid": 41, "endpoint": "http://127.0.0.1:9000/infer", "name": "miner-41" },
+        { "uid": 42, "endpoint": "http://127.0.0.1:9001/infer", "name": "miner-42" }
+      ]
+    },
+    {
+      "netuid": 7,
+      "name": "my-sentiment-subnet",
+      "description": "Three-way sentiment. Fixed lexicon, so the answer is auditable.",
+      "price_usd": "0.005",
+      "reference": "sentiment",
+      "simulated": false,
+      "miners": [
+        { "uid": 11, "endpoint": "http://127.0.0.1:9100/infer", "name": "miner-11" }
+      ]
+    },
+    {
+      "netuid": 88,
+      "name": "open-ended-demo",
+      "description": "A subnet with no reference computation: the gate keeps schema, echo, latency and repeat, and the README says that is a weaker guarantee.",
+      "price_usd": "0.020",
+      "reference": "none",
+      "simulated": true,
+      "miners": [
+        { "uid": 1, "kind": "good", "latency_ms": 120, "name": "stub-1" },
+        { "uid": 2, "kind": "echo", "latency_ms": 30, "name": "parrot-2" }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "taogate"
+version = "0.1.0"
+description = "Pay-per-call x402 access to Bittensor subnets, with a quality gate that decides what is worth money"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Make A Rich" }]
+keywords = ["x402", "bittensor", "subnet", "payments", "agents", "usdc"]
+dependencies = []
+
+[project.optional-dependencies]
+# Only needed for the optional live metagraph source described in docs/ADAPTERS.md
+live = ["bittensor>=9"]
+
+[project.scripts]
+taogate = "taogate.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/forlig85/taogate"
+
+[tool.setuptools]
+packages = ["taogate"]
+
+[tool.setuptools.package-data]
+taogate = ["py.typed"]

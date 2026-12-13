@@ -1,0 +1,6 @@
+id,ts,subnet,uid,payer,amount_atomic,asset,network,tx,quality,latency_ms,request_id,subnet_name,attempts,mode
+8568971c4801,2026-12-13T02:40:37Z,19,42,sim:agent-demo,10000,USDC.SIM,sim:local,sim0x250dca0025942f2ffb65c958c36eb349c048ce3e08a1f6b46626e47b9a4ef0e0,1.0,41,8568971c4801,sim-arithmetic,3,simulator
+558cd2ad4a41,2026-12-13T02:40:37Z,19,42,sim:agent-demo,10000,USDC.SIM,sim:local,sim0x1becdf47850c07aa70099084ac8020ce6bb980ec4f56757d7269e7666c2be648,1.0,41,558cd2ad4a41,sim-arithmetic,1,simulator
+07eade977b94,2026-12-13T02:40:37Z,19,42,sim:agent-demo,10000,USDC.SIM,sim:local,sim0x838dbd57412898f142a344f552c26a233a62cfee0162b53fe0d3d5de01b8c653,1.0,41,07eade977b94,sim-arithmetic,1,simulator
+21f531f9a1ce,2026-12-13T02:40:37Z,19,42,sim:agent-demo,10000,USDC.SIM,sim:local,sim0xd68b9ccc466c88a30cfbac96d9c4ba4f11203804909aba050efe89c71877d02f,1.0,41,21f531f9a1ce,sim-arithmetic,1,simulator
+6a876d1f2151,2026-12-13T02:40:37Z,51,61,sim:agent-demo,4000,USDC.SIM,sim:local,sim0x3d7f78eae7dc951e551d029c0d59450ab413071250c989ae5aa55252bb675365,1.0,30,6a876d1f2151,sim-fragile,1,simulator

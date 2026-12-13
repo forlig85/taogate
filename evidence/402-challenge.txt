@@ -1,0 +1,72 @@
+GET /v1/sn19/infer?q=17%2A23%2B4   (no payment header)
+HTTP/1.1 402 Payment Required
+Server: TaoGate/0.1.0 Python/3.12.16
+Date: Sun, 13 Dec 2026 02:36:17 GMT
+PAYMENT-REQUIRED: eyJhY2NlcHRzIjpbeyJhbW91bnQiOiIxMDAwMCIsImFzc2V0IjoiVVNEQy5TSU0iLCJleHRyYSI6eyJtb2RlIjoic2ltdWxhdG9yIiwicXVhbGl0eUdhdGUiOnsiY2hhcmdlZCI6Im9ubHkgd2hlbiB0aGUgYW5zd2VyIHBhc3NlcyIsInBheU1pbiI6MC43NSwicm91dGVNaW4iOjAuNn19LCJtYXhUaW1lb3V0U2Vjb25kcyI6MzAwLCJuZXR3b3JrIjoic2ltOmxvY2FsIiwicGF5VG8iOiJzaW06dGFvZ2F0ZS10cmVhc3VyeSIsInNjaGVtZSI6ImV4YWN0In1dLCJjaGFyZ2VkIjpmYWxzZSwiY29kZSI6InBheW1lbnRfcmVxdWlyZWQiLCJlcnJvciI6IlBheW1lbnQgcmVxdWlyZWQiLCJyZXNvdXJjZSI6eyJkZXNjcmlwdGlvbiI6IkRldGVybWluaXN0aWMgYXJpdGhtZXRpYyBhbnN3ZXJzLiBFdmVyeSByZXNwb25zZSBpcyBjaGVja2FibGUsIHNvIHRoZSBnYXRlIGNhbiB2ZXJpZnkgcmF0aGVyIHRoYW4gdHJ1c3QuIiwibWltZVR5cGUiOiJhcHBsaWNhdGlvbi9qc29uIiwidXJsIjoiaHR0cDovLzEyNy4wLjAuMTo0MjIyOS92MS9zbjE5L2luZmVyP3E9MTclMkEyMyUyQjQifSwieDQwMlZlcnNpb24iOjJ9
+Cache-Control: no-store
+X-TaoGate-Mode: simulator
+Content-Type: application/json; charset=utf-8
+Access-Control-Allow-Origin: *
+Content-Length: 604
+
+body:
+{
+  "x402Version": 2,
+  "error": "Payment required",
+  "resource": {
+    "url": "http://127.0.0.1:42229/v1/sn19/infer?q=17%2A23%2B4",
+    "description": "Deterministic arithmetic answers. Every response is checkable, so the gate can verify rather than trust.",
+    "mimeType": "application/json"
+  },
+  "accepts": [
+    {
+      "scheme": "exact",
+      "network": "sim:local",
+      "amount": "10000",
+      "asset": "USDC.SIM",
+      "payTo": "sim:taogate-treasury",
+      "maxTimeoutSeconds": 300,
+      "extra": {
+        "qualityGate": {
+          "payMin": 0.75,
+          "routeMin": 0.6,
+          "charged": "only when the answer passes"
+        },
+        "mode": "simulator"
+      }
+    }
+  ],
+  "code": "payment_required",
+  "charged": false
+}
+
+PAYMENT-REQUIRED decoded:
+{
+  "accepts": [
+    {
+      "amount": "10000",
+      "asset": "USDC.SIM",
+      "extra": {
+        "mode": "simulator",
+        "qualityGate": {
+          "charged": "only when the answer passes",
+          "payMin": 0.75,
+          "routeMin": 0.6
+        }
+      },
+      "maxTimeoutSeconds": 300,
+      "network": "sim:local",
+      "payTo": "sim:taogate-treasury",
+      "scheme": "exact"
+    }
+  ],
+  "charged": false,
+  "code": "payment_required",
+  "error": "Payment required",
+  "resource": {
+    "description": "Deterministic arithmetic answers. Every response is checkable, so the gate can verify rather than trust.",
+    "mimeType": "application/json",
+    "url": "http://127.0.0.1:42229/v1/sn19/infer?q=17%2A23%2B4"
+  },
+  "x402Version": 2
+}

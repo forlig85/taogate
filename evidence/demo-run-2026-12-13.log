@@ -1,0 +1,69 @@
+TaoGate 0.1.0 — Make A Rich — mode=simulator network=sim:local
+==============================================================================
+subnets served
+  netuid  19  sim-arithmetic $0.01  /call   5 miners  verifiable
+  netuid   7  sim-sentiment  $0.005 /call   3 miners  verifiable
+  netuid  33  sim-degraded   $0.008 /call   1 miners  verifiable
+  netuid  51  sim-fragile    $0.004 /call   1 miners  verifiable
+==============================================================================
+1. price discovery — a request with no payment header
+   GET /v1/sn19/infer?q=17%2A23%2B4
+   <- 402 Payment required  [payment_required]
+      amount=10000 atomic ($0.01)  asset=USDC.SIM  payTo=sim:taogate-treasury  network=sim:local
+      quality gate: pay_min=0.75 — settlement only when an answer passes
+
+2. first purchase — the fleet is tried in quality order, best first
+   attempt uid  40: gate  answer_mismatch: expected '395'
+   attempt uid  41: error miner_unavailable
+   attempt uid  42: gate  passed
+   -> 200  uid=42 quality=1.00 latency=41ms answer='395'
+   charged $0.01  tx=sim0x250dca0025942f2ffb65c958c…
+
+3. the demoted miner stops winning
+   call 2: uid=42 quality=1.00 attempts=1 charged=$0.01
+   call 3: uid=42 quality=1.00 attempts=1 charged=$0.01
+   call 4: uid=42 quality=1.00 attempts=1 charged=$0.01
+   uid 40 (the liar): quality=0.67 eligible=False gate_rejects=1 — below the route floor 0.6
+
+4. a subnet whose only miner lies sells nothing
+   -> 502 quality_gate_rejected  charged=False
+      no answer cleared the pay floor 0.75 (best attempt 0.55)
+      attempts: [90]
+      settled calls before=4 after=4 — nothing was taken
+
+5. a miner that keeps dropping calls is circuit-broken
+   call 1: -> 200 uid=61 answer='81' charged=$0.004
+   call 2: -> 503 no_eligible_miner charged=False attempts=[61]
+   call 3: -> 503 no_eligible_miner charged=False attempts=[61]
+   call 4: -> 503 no_eligible_miner charged=False attempts=[61]
+   call 5: -> 503 no_eligible_miner charged=False attempts=none (breaker open)
+   uid 61: circuit=open consecutive_failures=3 open_for=30.0s
+
+6. the agent's own budget stops a call before signing
+   budget_exceeded: call costs 0.01 USD, above the per-call ceiling 0.005 USD
+
+7. settlement — 90/10 per UID, and the split adds back up
+   settled calls: 5   gross $0.044
+   netuid  19 uid  42  calls=4  gross=$0.04   miner=$0.036  gateway=$0.004
+   netuid  51 uid  61  calls=1  gross=$0.004  miner=$0.0036 gateway=$0.0004
+
+8. the agent's own account
+   spent $0.044 of $1 across 5 paid calls
+   failed calls cost: $0.00
+   last purchase retrievable at /v1/receipts/6a876d1f2151: True
+
+==============================================================================
+checks: 12/12 passed
+   [PASS] 402 quotes the price
+   [PASS] an unpaid call costs nothing
+   [PASS] a confident liar earned nothing
+   [PASS] the buyer still got a correct answer
+   [PASS] the liar left the rotation
+   [PASS] a failed answer is free
+   [PASS] breaker opened
+   [PASS] budget guard
+   [PASS] payouts add up to gross
+   [PASS] every sale has a settlement reference
+   [PASS] a receipt is retrievable
+   [PASS] charged only for delivered answers
+==============================================================================

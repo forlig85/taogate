@@ -1,0 +1,21 @@
+# local state — the ledger and the simulator keystore are runtime output, not source
+data/
+evidence/state/simulator.json
+*.tmp
+
+# python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+build/
+dist/
+
+# env
+.env
+
+# os / editor
+.DS_Store
+.idea/
+.vscode/

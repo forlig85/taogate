@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>TaoGate — pay-per-call gateway</title>
+<style>
+  :root {
+    --bg: #0b0d12;
+    --panel: #131722;
+    --panel-2: #171c2a;
+    --line: #232a3b;
+    --text: #e8ecf4;
+    --muted: #8b95a9;
+    --green: #3ddc97;
+    --red: #ff6b6b;
+    --amber: #ffc65c;
+    --blue: #6aa8ff;
+    --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  }
+  header {
+    padding: 22px 28px 18px; border-bottom: 1px solid var(--line);
+    display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap;
+    background: linear-gradient(180deg, #10141d, #0b0d12);
+  }
+  h1 { font-size: 19px; margin: 0; letter-spacing: -0.01em; }
+  h1 .dot { color: var(--green); }
+  .tag { color: var(--muted); font-size: 12.5px; }
+  .pill {
+    font: 11px/1 var(--mono); padding: 5px 8px; border-radius: 999px;
+    border: 1px solid var(--line); color: var(--muted); text-transform: uppercase; letter-spacing: .06em;
+  }
+  .pill.sim { color: var(--amber); border-color: #4a3c1e; background: #241d0e; }
+  main { padding: 22px 28px 60px; max-width: 1280px; margin: 0 auto; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(168px, 1fr)); gap: 12px; margin-bottom: 22px; }
+  .kpi { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+  .kpi .label { color: var(--muted); font-size: 11.5px; text-transform: uppercase; letter-spacing: .07em; }
+  .kpi .value { font: 26px/1.2 var(--mono); margin-top: 6px; }
+  .kpi .sub { color: var(--muted); font-size: 12px; margin-top: 2px; }
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .09em; color: var(--muted); margin: 26px 0 10px; font-weight: 600; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; }
+  .card .top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+  .card .name { font-weight: 600; }
+  .card .netuid { font: 11px/1 var(--mono); color: var(--muted); }
+  .card .price { font: 13px/1 var(--mono); color: var(--green); }
+  .card .stats { display: flex; gap: 18px; margin-top: 12px; color: var(--muted); font-size: 12.5px; }
+  .card .stats b { color: var(--text); font-family: var(--mono); font-weight: 500; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th { text-align: left; color: var(--muted); font-weight: 500; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+  td { padding: 7px 8px; border-bottom: 1px solid #1a2030; font-family: var(--mono); }
+  td.name { font-family: inherit; }
+  tr:last-child td { border-bottom: none; }
+  .bar { position: relative; height: 6px; width: 84px; background: #1d2434; border-radius: 4px; overflow: hidden; }
+  .bar > i { position: absolute; inset: 0 auto 0 0; background: var(--green); }
+  .bar.low > i { background: var(--amber); }
+  .bar.bad > i { background: var(--red); }
+  .state { font: 11px/1 var(--mono); padding: 3px 6px; border-radius: 5px; }
+  .ok { color: var(--green); background: #12291f; }
+  .open { color: var(--red); background: #2a1416; }
+  .out { color: var(--muted); background: #191d28; }
+  .feed { max-height: 260px; overflow: auto; }
+  .feed div { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px solid #1a2030; font: 12px/1.4 var(--mono); }
+  .feed .a { color: var(--green); }
+  .muted { color: var(--muted); }
+  footer { color: var(--muted); font-size: 12px; margin-top: 30px; }
+  code { font-family: var(--mono); color: var(--blue); }
+</style>
+</head>
+<body>
+<header>
+  <h1>TaoGate<span class="dot">.</span></h1>
+  <span class="tag">Agents pay per call. Miners get paid for answers that pass the gate.</span>
+  <span class="pill sim" id="mode">mode</span>
+  <span class="pill" id="network">network</span>
+  <span class="pill" id="uptime">up</span>
+</header>
+
+<main>
+  <div class="kpis">
+    <div class="kpi"><div class="label">Settled calls</div><div class="value" id="calls">—</div><div class="sub" id="challenges"></div></div>
+    <div class="kpi"><div class="label">Gross revenue</div><div class="value" id="gross">—</div><div class="sub" id="asset"></div></div>
+    <div class="kpi"><div class="label">Refused by gate</div><div class="value" id="rejects">—</div><div class="sub">never charged</div></div>
+    <div class="kpi"><div class="label">Failovers</div><div class="value" id="failovers">—</div><div class="sub">served by the next miner</div></div>
+  </div>
+
+  <h2>Subnets</h2>
+  <div class="grid" id="subnets"></div>
+
+  <h2>Miner fleet</h2>
+  <div class="card">
+    <table>
+      <thead>
+        <tr>
+          <th>subnet</th><th>uid</th><th>last event</th><th>verified quality</th><th>score</th>
+          <th>ok / fail</th><th>latency</th><th>circuit</th><th style="text-align:right">earned</th>
+        </tr>
+      </thead>
+      <tbody id="miners"></tbody>
+    </table>
+  </div>
+
+  <h2>Payouts — miner share, by UID</h2>
+  <div class="card">
+    <table>
+      <thead><tr><th>subnet</th><th>uid</th><th>calls</th><th>gross</th><th>miner</th><th>gateway</th></tr></thead>
+      <tbody id="payouts"></tbody>
+    </table>
+  </div>
+
+  <h2>Recent settlements</h2>
+  <div class="card feed" id="feed"><div class="muted">waiting for the first paid call…</div></div>
+
+  <footer>
+    Simulator mode settles nothing on-chain: references are prefixed <code>sim0x</code>.
+    Chained calls come from <code>/v1/sn19/infer?q=17*23+4</code>.
+  </footer>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+
+function money(v) {
+  const n = Number(v ?? 0);
+  return "$" + (n >= 1 ? n.toFixed(2) : n.toFixed(4).replace(/0+$/, "").replace(/\.$/, ""));
+}
+
+function qualityBar(value) {
+  const q = Number(value ?? 0);
+  const cls = q >= 0.8 ? "" : q >= 0.6 ? "low" : "bad";
+  return `<div class="bar ${cls}"><i style="width:${Math.max(2, q * 100).toFixed(0)}%"></i></div>`;
+}
+
+async function refresh() {
+  let data;
+  try {
+    const res = await fetch("/v1/stats", { cache: "no-store" });
+    if (!res.ok) throw new Error(res.status);
+    data = await res.json();
+  } catch (err) {
+    $("uptime").textContent = "disconnected";
+    return;
+  }
+
+  $("mode").textContent = data.mode ?? "mode";
+  $("network").textContent = data.network ?? "network";
+  $("uptime").textContent = "up " + Math.round(data.uptime_s ?? 0) + "s";
+
+  const totals = data.totals ?? {};
+  $("calls").textContent = totals.calls ?? 0;
+  $("challenges").textContent = (totals.challenges ?? 0) + " priced, unpaid";
+  $("gross").textContent = money(totals.gross_usd);
+  $("asset").textContent = data.asset ?? "";
+  $("rejects").textContent = totals.gated_rejections ?? 0;
+  $("failovers").textContent = totals.failovers ?? 0;
+
+  $("subnets").innerHTML = (data.subnets ?? []).map((s) => `
+    <div class="card">
+      <div class="top">
+        <div><div class="name">${s.name}</div><div class="netuid">netuid ${s.netuid}</div></div>
+        <div class="price">$${s.price_usd}/call</div>
+      </div>
+      <div class="stats">
+        <span><b>${s.calls}</b> calls</span>
+        <span><b>$${s.gross_usd}</b> revenue</span>
+        <span><b>${s.avg_quality == null ? "—" : s.avg_quality.toFixed(2)}</b> quality</span>
+        <span><b>${s.avg_latency_ms == null ? "—" : Math.round(s.avg_latency_ms) + "ms"}</b></span>
+      </div>
+    </div>`).join("");
+
+  const earned = {};
+  (data.payouts ?? []).forEach((p) => { earned[p.subnet + ":" + p.uid] = p.miner_usd; });
+
+  const rows = [];
+  (data.subnets ?? []).forEach((s) => {
+    (s.miners ?? []).forEach((m) => {
+      const circuit = m.circuit === "open"
+        ? `<span class="state open">open ${Math.round(m.open_for_s ?? 0)}s</span>`
+        : m.eligible ? `<span class="state ok">in</span>` : `<span class="state out">out</span>`;
+      const name = m.last_error ? m.last_error : "—";
+      rows.push(`<tr>
+        <td class="muted">${s.netuid}</td>
+        <td>${m.uid}</td>
+        <td class="name muted">${name}</td>
+        <td>${qualityBar(m.quality)} <span class="muted">${Number(m.quality ?? 0).toFixed(2)}</span></td>
+        <td>${Number(m.score ?? 0).toFixed(3)}</td>
+        <td>${m.success} / ${m.failure}</td>
+        <td>${m.latency_ewma_ms == null ? "—" : Math.round(m.latency_ewma_ms) + "ms"}</td>
+        <td>${circuit}</td>
+        <td style="text-align:right" class="a">$${earned[s.netuid + ":" + m.uid] ?? "0"}</td>
+      </tr>`);
+    });
+  });
+  $("miners").innerHTML = rows.join("") || `<tr><td colspan="9" class="muted">no miners registered</td></tr>`;
+
+  $("payouts").innerHTML = (data.payouts ?? []).map((p) => `
+    <tr><td>${p.subnet}</td><td>${p.uid}</td><td>${p.calls}</td>
+    <td>$${p.gross_usd}</td><td class="a">$${p.miner_usd}</td><td class="muted">$${p.gateway_usd}</td></tr>
+  `).join("") || `<tr><td colspan="6" class="muted">no settled calls yet — run <code>python3 -m taogate demo</code></td></tr>`;
+
+  const recent = (data.recent ?? []).slice(0, 12);
+  $("feed").innerHTML = recent.map((e) => `
+    <div><span>sn${e.subnet} · uid ${e.uid} · q${Number(e.quality).toFixed(2)}</span>
+    <span class="a">$${(Number(e.amount_atomic) / 1e6).toFixed(4)}</span></div>
+  `).join("") || `<div class="muted">waiting for the first paid call…</div>`;
+}
+
+refresh();
+setInterval(refresh, 2000);
+</script>
+</body>
+</html>
